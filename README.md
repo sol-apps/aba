@@ -40,12 +40,12 @@ sign-up, and nobody using ABA should need one.
   hours. One nobody reviewed in that time counts as accepted. ABA keeps its own
   copy of each receipt and of any verdict or reply it already read, so the
   phone loses nothing when the server forgets.
-- **An email for each receipt.** `pb_hooks/notify.pb.js` mails the developer
-  what was sent, with a link to the record in the dashboard. The mail server
-  comes from runtime secrets (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`,
-  `SMTP_PASSWORD`, `MAIL_FROM`, `MAIL_TO`, set with `pb-secret set aba.<KEY>`
-  and sent with `push-secrets aba`). Without them it sends nothing. A failed
-  send is logged and never fails the upload.
+- **An email for each receipt.** `pb_hooks/notify.pb.js` sends what arrived,
+  with a link to the record in the dashboard. This server can't send mail
+  itself, so it posts to a Cloudflare Worker (`kit/notify-worker`, never
+  published here) that sends through Cloudflare Email Routing. Runtime secrets
+  `NOTIFY_URL` and `NOTIFY_TOKEN` switch it on; a failed send never fails the
+  upload.
 - **Retries** are safe: `proof` (the app's id for the receipt) is unique, so a
   second upload is refused as a duplicate, which the app counts as sent.
 

@@ -1,0 +1,14 @@
+# Deploy: npx wrangler deploy (from this folder). TOKEN is a secret:
+#   pb-secret get aba.NOTIFY_TOKEN | npx wrangler secret put TOKEN
+name = "aba-notify"
+main = "worker.js"
+compatibility_date = "2025-06-01"
+workers_dev = true
+
+[[send_email]]
+name = "MAIL"
+destination_address = "supersolhann@gmail.com"
+
+[vars]
+FROM = "receipts@solhann.net"
+TO = "supersolhann@gmail.com"
