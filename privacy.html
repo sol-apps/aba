@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ABA privacy policy</title>
+<style>
+  :root { color-scheme: light dark; --page: #1A1817; --text: #ECE7E3; --quiet: #A39C97; --rule: #3A3633; }
+  @media (prefers-color-scheme: light) { :root { --page: #D9D3CE; --text: #1F1C1A; --quiet: #5A5450; --rule: #B8B0AA; } }
+  body { margin: 0; background: var(--page); color: var(--text); font: 17px/1.55 "Iowan Old Style", Georgia, serif; }
+  main { max-width: 36rem; margin: 0 auto; padding: 3rem 1.5rem 4rem; }
+  h1 { font-weight: 400; font-size: 1.8rem; margin: 0 0 .25rem; }
+  h2 { font-weight: 400; font-size: 1.2rem; margin: 2.25rem 0 .5rem; padding-top: 1rem; border-top: 1px solid var(--rule); }
+  p, li { margin: 0 0 .9rem; }
+  ul { padding-left: 1.2rem; margin: 0 0 .9rem; }
+  .date { color: var(--quiet); font-style: italic; margin-bottom: 2rem; }
+  a { color: inherit; }
+</style>
+</head>
+<body>
+<main>
+  <h1>ABA privacy policy</h1>
+  <p class="date">Last updated 22 December 2026</p>
+
+  <p>ABA is an iPhone app that blocks apps for a while. It is made by one independent developer. This page says what ABA collects, where it goes, and how long it is kept. The short version: everything stays on your phone except a donation receipt, which you send only if you end a block early, and which the server deletes after a day.</p>
+
+  <h2>What stays on your phone</h2>
+  <p>Your timers, routines, limits, settings and prints are stored only on your phone, in ABA's own storage. ABA has no accounts, no analytics, no advertising and no third-party SDKs.</p>
+  <p><strong>Screen Time data never leaves your phone.</strong> The apps you choose in Apple's picker come back to ABA as opaque tokens that ABA cannot turn into app names. ABA keeps them on the phone so it can block those apps. The only usage information ABA ever receives is the signal for your own limits (that an app has been used for at least so many minutes today), kept as one number per limit per day so the app can show it. The website filter only blocks; ABA never sees or records your browsing. ABA keeps no usage history and uses no Screen Time data for analytics, advertising or profiling. ABA's extensions make no network requests.</p>
+
+  <h2>What reaches the developer: donation receipts</h2>
+  <p>If you end a block early, ABA asks you to donate to a charity on the charity's own website and to pick a screenshot of the receipt. ABA then uploads, to its own server at aba.solhann.net:</p>
+  <ul>
+    <li>the screenshot you picked, resized and re-saved as a JPEG, which removes its hidden metadata, location included. It can show whatever the receipt shows, such as your name or email address;</li>
+    <li>the charity, amount, currency and time of the donation;</li>
+    <li>which timer, routine or limit you ended (an internal identifier, not its name or its apps), and the app version;</li>
+    <li>a random identifier and a random key that ABA makes the first time it needs them. They are not derived from your phone, your Apple Account or anything else about you. The key, kept in your phone's Keychain, is what lets ABA read back the developer's reply to your own receipts and no one else's.</li>
+  </ul>
+  <p>Nothing is uploaded unless you go through this step. The developer looks at receipts so that one can't be reused, and may write a short reply that ABA shows you. The payment itself happens on the charity's website; ABA never sees your payment details.</p>
+
+  <h2>How long receipts are kept</h2>
+  <p>Every receipt, screenshot included, is deleted from the server automatically 24 hours after it arrives (the clean-up runs hourly, so at most 25 hours). The server keeps no backups of receipts. ABA keeps its own copy of each receipt and any reply on your phone, under Receipts in Settings; deleting ABA deletes those.</p>
+
+  <h2>Where the server is</h2>
+  <p>The server is run by the developer on a machine in Germany. Traffic to it passes through Cloudflare, which protects and delivers the site and so handles the connection, including your IP address, on the developer's behalf. Screenshots are never public: they are only served with a short-lived access token. Receipts are not sold, shared or used for anything else.</p>
+
+  <h2>Your choices and rights</h2>
+  <p>You never have to send a receipt: not ending blocks early means nothing leaves your phone. To have a receipt deleted sooner, to ask what the server holds about you, or for anything else about your data, email <a href="mailto:ABA@solhann.net">ABA@solhann.net</a>. Because there are no accounts, include roughly when you sent it. If you are in the UK or EU you also have the right to complain to your data protection authority.</p>
+
+  <h2>Changes</h2>
+  <p>If what ABA collects changes, this page will change first, with a new date at the top.</p>
+</main>
+</body>
+</html>
