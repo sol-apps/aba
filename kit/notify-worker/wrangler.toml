@@ -3,7 +3,8 @@
 name = "aba-notify"
 main = "worker.js"
 compatibility_date = "2025-06-01"
-workers_dev = true
+workers_dev = false
+routes = [{ pattern = "aba-notify.solhann.net", custom_domain = true }]
 
 [[send_email]]
 name = "MAIL"
