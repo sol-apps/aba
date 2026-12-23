@@ -30,4 +30,20 @@ cronAdd("receipts-cleanup", "0 * * * *", () => {
   if (deleted > 0) {
     console.log("[receipts] deleted " + deleted + " older than 24 hours");
   }
+
+  // receipt_log keeps the details, without the screenshot, for a year.
+  const yearAgo = new Date(Date.now() - 365 * 24 * 60 * 60 * 1000).toISOString().replace("T", " ");
+  let pruned = 0;
+  for (;;) {
+    const old = $app.findRecordsByFilter("receipt_log", "created < {:cutoff}", "created", 200, 0,
+      { cutoff: yearAgo });
+    if (old.length === 0) break;
+    for (const record of old) {
+      $app.delete(record);
+      pruned++;
+    }
+  }
+  if (pruned > 0) {
+    console.log("[receipt_log] deleted " + pruned + " older than a year");
+  }
 });

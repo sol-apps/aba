@@ -20,9 +20,9 @@
 <body>
 <main>
   <h1>ABA privacy policy</h1>
-  <p class="date">Last updated 22 December 2026</p>
+  <p class="date">Last updated 23 December 2026</p>
 
-  <p>ABA is an iPhone app that blocks apps for a while. It is made by one independent developer. This page says what ABA collects, where it goes, and how long it is kept. The short version: everything stays on your phone except a donation receipt, which you send only if you end a block early, and which the server deletes after a day.</p>
+  <p>ABA is an iPhone app that blocks apps for a while. It is made by one independent developer. This page says what ABA collects, where it goes, and how long it is kept. The short version: everything stays on your phone except a donation receipt, which you send only if you end a block early. The server deletes the receipt's screenshot after a day, and its other details after a year.</p>
 
   <h2>What stays on your phone</h2>
   <p>Your timers, routines, limits, settings and prints are stored only on your phone, in ABA's own storage. ABA has no accounts, no analytics, no advertising and no third-party SDKs.</p>
@@ -39,7 +39,7 @@
   <p>Nothing is uploaded unless you go through this step. The developer looks at receipts so that one can't be reused, and may write a short reply that ABA shows you. The payment itself happens on the charity's website; ABA never sees your payment details.</p>
 
   <h2>How long receipts are kept</h2>
-  <p>Every receipt, screenshot included, is deleted from the server automatically 24 hours after it arrives (the clean-up runs hourly, so at most 25 hours). The server keeps no backups of receipts. ABA keeps its own copy of each receipt and any reply on your phone, under Receipts in Settings; deleting ABA deletes those.</p>
+  <p>Every receipt, screenshot included, is deleted from the server automatically 24 hours after it arrives (the clean-up runs hourly, so at most 25 hours). So that a receipt can't be reused later, the server keeps a record of its details without the screenshot (the charity, amount, currency and time, which block was ended, the app version, the random identifier, and the developer's verdict and reply) for one year, then deletes that too. It never keeps the screenshot or the random key. The server keeps no other backups of receipts. ABA keeps its own copy of each receipt and any reply on your phone, under Receipts in Settings; deleting ABA deletes those.</p>
 
   <h2>Where the server is</h2>
   <p>The server is run by the developer on a machine in Germany. Traffic to it passes through Cloudflare, which protects and delivers the site and so handles the connection, including your IP address, on the developer's behalf. Screenshots are never public: they are only served with a short-lived access token. Receipts are not sold, shared or used for anything else.</p>

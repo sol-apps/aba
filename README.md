@@ -40,6 +40,11 @@ sign-up, and nobody using ABA should need one.
   hours. One nobody reviewed in that time counts as accepted. ABA keeps its own
   copy of each receipt and of any verdict or reply it already read, so the
   phone loses nothing when the server forgets.
+- **A lasting log.** `receipt_log` (superusers only) keeps each receipt's
+  details, without the screenshot or install key, for a year:
+  `pb_hooks/receipt_log.pb.js` writes a row on arrival and copies the verdict
+  and reply across when they're saved; the hourly clean-up prunes rows older
+  than 365 days. The privacy policy says so.
 - **An email for each receipt.** `pb_hooks/notify.pb.js` sends what arrived,
   with a link to the record in the dashboard. This server can't send mail
   itself, so it posts to a Cloudflare Worker (`kit/notify-worker`, never
