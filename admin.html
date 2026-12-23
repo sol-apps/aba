@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>ABA receipts · review</title>
+<!--
+  The developer's own review page. It holds no data: everything comes from the
+  API with a superuser token, so without the shared login it shows a password
+  box and nothing else. The token is kept in this tab only (sessionStorage).
+-->
+<style>
+  :root {
+    color-scheme: light dark;
+    --page: #1A1817; --card: #24211F; --text: #ECE7E3; --quiet: #A39C97; --rule: #3A3633;
+    --ok: #7FB38A; --flag: #E0896B; --wait: #D9B566; --button: #ECE7E3; --button-text: #1A1817;
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      --page: #D9D3CE; --card: #E8E3DF; --text: #1F1C1A; --quiet: #5A5450; --rule: #B8B0AA;
+      --ok: #2F7A45; --flag: #B3502E; --wait: #8A6A16; --button: #1F1C1A; --button-text: #E8E3DF;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--text); font: 16px/1.5 "Iowan Old Style", Georgia, serif; }
+  main { max-width: 60rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+  h1 { font-weight: 400; font-size: 1.7rem; margin: 0; }
+  header { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+  button, input, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 1px solid var(--rule); background: transparent; border-radius: 6px; padding: .35rem .8rem; }
+  button.primary { background: var(--button); color: var(--button-text); border-color: var(--button); }
+  button:disabled { opacity: .5; cursor: default; }
+  .link { border: 0; padding: 0; text-decoration: underline; color: var(--quiet); }
+  .quiet { color: var(--quiet); }
+  .small { font-size: .85rem; }
+  .tabs { display: flex; gap: .25rem; border-bottom: 1px solid var(--rule); margin-bottom: 1.25rem; }
+  .tabs button { border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: .5rem .9rem; color: var(--quiet); }
+  .tabs button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--text); }
+  .count { font-variant-numeric: tabular-nums; }
+
+  #signin { max-width: 22rem; margin: 18vh auto 0; }
+  #signin input { width: 100%; padding: .55rem .7rem; border: 1px solid var(--rule); border-radius: 6px; background: var(--card); margin: .75rem 0; }
+  .error { color: var(--flag); min-height: 1.5em; }
+
+  .receipt { display: grid; grid-template-columns: 14rem 1fr; gap: 1.25rem; background: var(--card); border: 1px solid var(--rule); border-radius: 10px; padding: 1rem; margin-bottom: 1rem; }
+  .receipt.target { outline: 2px solid var(--wait); }
+  @media (max-width: 40rem) { .receipt { grid-template-columns: 1fr; } }
+  .shot { display: block; width: 100%; border-radius: 6px; background: var(--rule); min-height: 8rem; object-fit: contain; max-height: 22rem; cursor: zoom-in; }
+  .amount { font-size: 1.35rem; }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: .1rem .9rem; margin: .5rem 0 .75rem; font-size: .92rem; }
+  dt { color: var(--quiet); }
+  dd { margin: 0; overflow-wrap: anywhere; }
+  .hint { font-size: .9rem; color: var(--wait); margin: 0 0 .6rem; }
+  textarea { width: 100%; min-height: 4.5rem; padding: .5rem .6rem; border: 1px solid var(--rule); border-radius: 6px; background: var(--page); resize: vertical; }
+  .actions { display: flex; gap: .5rem; align-items: center; margin-top: .5rem; flex-wrap: wrap; }
+  .actions .ok { border-color: var(--ok); color: var(--ok); }
+  .actions .flag { border-color: var(--flag); color: var(--flag); }
+  .actions .chosen.ok { background: var(--ok); color: var(--page); }
+  .actions .chosen.flag { background: var(--flag); color: var(--page); }
+  .saved { color: var(--ok); font-size: .9rem; }
+
+  .pill { display: inline-block; font-size: .8rem; padding: 0 .5rem; border-radius: 99px; border: 1px solid currentColor; }
+  .pill.accepted { color: var(--ok); }
+  .pill.flagged { color: var(--flag); }
+  .pill.waiting { color: var(--wait); }
+
+  .filters { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; margin-bottom: 1rem; }
+  .filters input { padding: .35rem .6rem; border: 1px solid var(--rule); border-radius: 6px; background: var(--card); min-width: 12rem; }
+  .filters button[aria-pressed="true"] { background: var(--button); color: var(--button-text); }
+  .totals { margin: 0 0 1rem; color: var(--quiet); }
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+  th, td { text-align: left; padding: .45rem .5rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  th { font-weight: 400; color: var(--quiet); }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .table-wrap { overflow-x: auto; }
+  .empty { padding: 3rem 0; text-align: center; color: var(--quiet); font-style: italic; }
+
+  #zoom { position: fixed; inset: 0; background: rgba(0,0,0,.85); display: none; place-items: center; cursor: zoom-out; padding: 1rem; }
+  #zoom.open { display: grid; }
+  #zoom img { max-width: 100%; max-height: 100%; }
+</style>
+</head>
+<body>
+<main>
+  <section id="signin" hidden>
+    <h1>ABA receipts</h1>
+    <p class="quiet">Sign in with the solhann.net dashboard password.</p>
+    <form id="signin-form">
+      <input id="password" type="password" autocomplete="current-password" placeholder="Password" required>
+      <button class="primary" type="submit">Sign in</button>
+      <p class="error" id="signin-error"></p>
+    </form>
+  </section>
+
+  <section id="app" hidden>
+    <header>
+      <h1>ABA receipts</h1>
+      <span class="small quiet"><button class="link" id="refresh">Refresh</button> · <button class="link" id="signout">Sign out</button></span>
+    </header>
+    <nav class="tabs" role="tablist">
+      <button role="tab" id="tab-waiting" aria-selected="true">To review <span class="count" id="n-waiting"></span></button>
+      <button role="tab" id="tab-recent" aria-selected="false">Last 24 hours <span class="count" id="n-recent"></span></button>
+      <button role="tab" id="tab-history" aria-selected="false">History <span class="count" id="n-history"></span></button>
+    </nav>
+    <div id="view"></div>
+  </section>
+</main>
+<div id="zoom"><img alt="Receipt screenshot"></div>
+
+<script>
+(() => {
+  const EMAIL = "admin@solhann.net";
+  const KEY = "aba-admin-token";
+  let token = sessionStorage.getItem(KEY) || "";
+  let tab = "waiting";
+  let receipts = [];      // the receipts collection: at most a day's worth
+  let log = [];           // receipt_log: a year of details, no screenshots
+  let fileToken = "";
+  let historyFilter = "all";
+  let historySearch = "";
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g,
+    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const when = (s) => s ? new Date(s.replace(" ", "T")) : null;
+  const fmtDate = (s) => {
+    const d = when(s);
+    return d ? d.toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
+  };
+  const money = (amount, currency) => {
+    try { return new Intl.NumberFormat("en-GB", { style: "currency", currency }).format(amount); }
+    catch { return amount + " " + currency; }
+  };
+  const left = (created) => {
+    const ms = when(created).getTime() + 24 * 3600e3 - Date.now();
+    if (ms <= 0) return "being deleted";
+    const h = Math.floor(ms / 3600e3), m = Math.floor(ms % 3600e3 / 60e3);
+    return (h ? h + "h " : "") + m + "m left";
+  };
+
+  async function api(path, options = {}) {
+    const res = await fetch(path, {
+      ...options,
+      headers: { "content-type": "application/json", ...(token ? { authorization: token } : {}), ...(options.headers || {}) },
+    });
+    if (res.status === 401 || res.status === 403) { signOut(); throw new Error("Signed out"); }
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(body.message || ("HTTP " + res.status));
+    return body;
+  }
+
+  async function all(collection, query) {
+    const items = [];
+    for (let page = 1; ; page++) {
+      const r = await api("/api/collections/" + collection + "/records?perPage=500&page=" + page + "&" + query);
+      items.push(...r.items);
+      if (page >= r.totalPages) return items;
+    }
+  }
+
+  function signOut() {
+    token = ""; sessionStorage.removeItem(KEY);
+    $("app").hidden = true; $("signin").hidden = false; $("password").focus();
+  }
+
+  $("signin-form").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    $("signin-error").textContent = "";
+    try {
+      const res = await fetch("/api/collections/_superusers/auth-with-password", {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ identity: EMAIL, password: $("password").value }),
+      });
+      const body = await res.json();
+      if (!res.ok) throw new Error(res.status === 400 ? "That password didn't work." : (body.message || "Couldn't sign in."));
+      token = body.token; sessionStorage.setItem(KEY, token);
+      $("password").value = "";
+      start();
+    } catch (err) { $("signin-error").textContent = err.message; }
+  });
+  $("signout").addEventListener("click", signOut);
+  $("refresh").addEventListener("click", load);
+  for (const name of ["waiting", "recent", "history"]) {
+    $("tab-" + name).addEventListener("click", () => { tab = name; render(); });
+  }
+  $("zoom").addEventListener("click", () => $("zoom").classList.remove("open"));
+
+  async function load() {
+    try {
+      const [r, l, f] = await Promise.all([
+        all("receipts", "sort=-created"),
+        all("receipt_log", "sort=-created"),
+        api("/api/files/token", { method: "POST" }),
+      ]);
+      receipts = r; log = l; fileToken = f.token;
+      render();
+    } catch (err) {
+      if (token) $("view").innerHTML = '<p class="error">Couldn\'t load receipts: ' + esc(err.message) + "</p>";
+    }
+  }
+
+  function start() {
+    $("signin").hidden = true; $("app").hidden = false;
+    if (location.hash.length > 1) tab = "recent";
+    load();
+  }
+
+  // What the log already knows about the device that sent this receipt.
+  function deviceHistory(r) {
+    const others = log.filter((x) => x.device === r.device && x.proof !== r.proof);
+    const same = others.filter((x) => x.charity.toLowerCase() === r.charity.toLowerCase() && x.amount === r.amount && x.currency === r.currency);
+    const flagged = others.filter((x) => x.verdict === "flagged");
+    const bits = [];
+    if (others.length) bits.push(others.length + " other receipt" + (others.length > 1 ? "s" : "") + " from this phone this year");
+    if (same.length) bits.push(same.length + " for the same charity and amount");
+    if (flagged.length) bits.push(flagged.length + " flagged");
+    return bits.join(", ");
+  }
+
+  function card(r) {
+    const img = r.image
+      ? "/api/files/" + encodeURIComponent(r.collectionId) + "/" + encodeURIComponent(r.id) + "/" + encodeURIComponent(r.image) + "?token=" + encodeURIComponent(fileToken)
+      : "";
+    const history = deviceHistory(r);
+    return '<article class="receipt" id="r-' + esc(r.id) + '" data-id="' + esc(r.id) + '">' +
+      (img ? '<img class="shot" loading="lazy" alt="Receipt screenshot" src="' + esc(img) + '">' : '<div class="shot"></div>') +
+      "<div>" +
+        '<div class="amount">' + esc(money(r.amount, r.currency)) + " to " + esc(r.charity) + "</div>" +
+        '<div class="small quiet">' + esc(fmtDate(r.created)) + " · " + esc(left(r.created)) + "</div>" +
+        "<dl>" +
+          "<dt>Ended</dt><dd>" + esc(r.app || "a block") + "</dd>" +
+          "<dt>Donated</dt><dd>" + esc(fmtDate(r.captured)) + "</dd>" +
+          "<dt>Phone</dt><dd class=\"small\">" + esc(r.device) + "</dd>" +
+        "</dl>" +
+        (history ? '<p class="hint">' + esc(history) + "</p>" : "") +
+        '<textarea placeholder="Reply shown in the app (optional)" maxlength="1000">' + esc(r.reply) + "</textarea>" +
+        '<div class="actions">' +
+          '<button class="ok' + (r.verdict === "accepted" ? " chosen" : "") + '" data-verdict="accepted">Accept</button>' +
+          '<button class="flag' + (r.verdict === "flagged" ? " chosen" : "") + '" data-verdict="flagged">Flag</button>' +
+          '<button data-verdict="">Save reply only</button>' +
+          '<span class="saved" aria-live="polite"></span>' +
+        "</div>" +
+      "</div>" +
+    "</article>";
+  }
+
+  function render() {
+    const waiting = receipts.filter((r) => !r.verdict);
+    $("n-waiting").textContent = waiting.length ? "(" + waiting.length + ")" : "";
+    $("n-recent").textContent = receipts.length ? "(" + receipts.length + ")" : "";
+    $("n-history").textContent = log.length ? "(" + log.length + ")" : "";
+    for (const name of ["waiting", "recent", "history"]) $("tab-" + name).setAttribute("aria-selected", String(tab === name));
+
+    if (tab === "history") return renderHistory();
+    const list = tab === "waiting" ? waiting : receipts;
+    $("view").innerHTML = list.length ? list.map(card).join("") :
+      '<p class="empty">' + (tab === "waiting" ? "Nothing to review. Receipts nobody reviews count as accepted after 24 hours." : "No receipts in the last 24 hours.") + "</p>";
+
+    const target = location.hash.length > 1 && document.getElementById("r-" + location.hash.slice(1));
+    if (target) { target.classList.add("target"); target.scrollIntoView({ block: "center" }); }
+  }
+
+  $("view").addEventListener("click", async (ev) => {
+    const shot = ev.target.closest(".shot");
+    if (shot && shot.src) { $("zoom").querySelector("img").src = shot.src; $("zoom").classList.add("open"); return; }
+    const button = ev.target.closest("button[data-verdict]");
+    if (!button) return;
+    const article = button.closest(".receipt");
+    const r = receipts.find((x) => x.id === article.dataset.id);
+    const body = { reply: article.querySelector("textarea").value.trim() };
+    if (button.dataset.verdict) body.verdict = button.dataset.verdict;
+    const status = article.querySelector(".saved");
+    article.querySelectorAll("button").forEach((b) => b.disabled = true);
+    try {
+      const updated = await api("/api/collections/receipts/records/" + encodeURIComponent(r.id), { method: "PATCH", body: JSON.stringify(body) });
+      Object.assign(r, updated);
+      const entry = log.find((x) => x.proof === r.proof);
+      if (entry) { entry.verdict = r.verdict; entry.reply = r.reply; }
+      status.textContent = "Saved";
+      setTimeout(render, 700);
+    } catch (err) {
+      status.textContent = ""; alert("Couldn't save: " + err.message);
+      article.querySelectorAll("button").forEach((b) => b.disabled = false);
+    }
+  });
+
+  function renderHistory() {
+    const q = historySearch.toLowerCase();
+    const rows = log.filter((x) =>
+      (historyFilter === "all" || (historyFilter === "waiting" ? !x.verdict : x.verdict === historyFilter)) &&
+      (!q || [x.charity, x.app, x.device, x.reply].some((v) => String(v || "").toLowerCase().includes(q))));
+    const totals = {};
+    for (const x of rows) totals[x.currency] = (totals[x.currency] || 0) + x.amount;
+    const totalText = Object.keys(totals).map((c) => money(totals[c], c)).join(" + ");
+    const status = (x) => x.verdict
+      ? '<span class="pill ' + esc(x.verdict) + '">' + esc(x.verdict) + "</span>"
+      : '<span class="pill waiting">' + (when(x.created).getTime() + 24 * 3600e3 > Date.now() ? "waiting" : "not reviewed") + "</span>";
+
+    const filterButton = (value, label) =>
+      '<button data-filter="' + value + '" aria-pressed="' + (historyFilter === value) + '">' + label + "</button>";
+    $("view").innerHTML =
+      '<div class="filters">' +
+        filterButton("all", "All") + filterButton("accepted", "Accepted") + filterButton("flagged", "Flagged") + filterButton("waiting", "Not reviewed") +
+        '<input id="search" type="search" placeholder="Search charity, app, phone, reply" value="' + esc(historySearch) + '">' +
+      "</div>" +
+      '<p class="totals">' + rows.length + " receipt" + (rows.length === 1 ? "" : "s") + (totalText ? ", " + esc(totalText) + " donated" : "") +
+        '. Details are kept for a year; screenshots for a day.</p>' +
+      (rows.length ?
+        '<div class="table-wrap"><table><thead><tr><th>Arrived</th><th>Charity</th><th class="num">Amount</th><th>Ended</th><th>Status</th><th>Reply</th></tr></thead><tbody>' +
+        rows.map((x) => "<tr>" +
+          "<td>" + esc(fmtDate(x.created)) + "</td>" +
+          "<td>" + esc(x.charity) + "</td>" +
+          '<td class="num">' + esc(money(x.amount, x.currency)) + "</td>" +
+          "<td>" + esc(x.app || "") + "</td>" +
+          "<td>" + status(x) + "</td>" +
+          '<td class="small">' + esc(x.reply || "") + "</td>" +
+        "</tr>").join("") +
+        "</tbody></table></div>"
+      : '<p class="empty">No receipts match.</p>');
+
+    const search = $("search");
+    search.addEventListener("input", () => {
+      historySearch = search.value;
+      const at = search.selectionStart;
+      renderHistory();
+      const again = $("search"); again.focus(); again.setSelectionRange(at, at);
+    });
+    $("view").querySelectorAll("[data-filter]").forEach((b) =>
+      b.addEventListener("click", () => { historyFilter = b.dataset.filter; renderHistory(); }));
+  }
+
+  if (token) start(); else signOut();
+})();
+</script>
+</body>
+</html>

@@ -40,6 +40,10 @@ sign-up, and nobody using ABA should need one.
   hours. One nobody reviewed in that time counts as accepted. ABA keeps its own
   copy of each receipt and of any verdict or reply it already read, so the
   phone loses nothing when the server forgets.
+- **Review page.** `admin.html` (https://aba.solhann.net/admin.html) signs in
+  with the shared dashboard password and shows receipts to review with their
+  screenshots, accept/flag/reply buttons, and the year's history. It holds no
+  data itself; the receipt email links to it.
 - **A lasting log.** `receipt_log` (superusers only) keeps each receipt's
   details, without the screenshot or install key, for a year:
   `pb_hooks/receipt_log.pb.js` writes a row on arrival and copies the verdict

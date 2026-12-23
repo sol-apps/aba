@@ -4,7 +4,7 @@
  *
  * Receipts are deleted after 24 hours (cleanup.pb.js), so without a nudge one
  * can come and go unread. The mail says what was sent and links straight to
- * the record in the dashboard; the screenshot stays behind the login.
+ * it on the review page (admin.html); the screenshot stays behind the login.
  *
  * This server can't send mail itself (no mail program, and outbound port 25 is
  * blocked), so it hands the message to a Cloudflare Worker, kit/notify-worker,
@@ -29,8 +29,7 @@ onRecordAfterCreateSuccess((e) => {
   const amount = r.getInt("amount");
   const currency = r.getString("currency");
   const charity = r.getString("charity");
-  const link = "https://aba.solhann.net/_/#/collections?collection=" +
-    r.collection().id + "&recordId=" + r.id;
+  const link = "https://aba.solhann.net/admin.html#" + r.id;
 
   const text = [
     "A new receipt has arrived.",
@@ -41,7 +40,7 @@ onRecordAfterCreateSuccess((e) => {
     "Captured: " + r.getString("captured"),
     "Device:   " + r.getString("device"),
     "",
-    "See the screenshot and reply in the dashboard:",
+    "Review it and reply:",
     link,
     "",
     "It is deleted after 24 hours; one nobody reviews counts as accepted.",
