@@ -28,6 +28,10 @@ onRecordAfterCreateSuccess((e) => {
   const r = e.record;
   const amount = r.getInt("amount");
   const currency = r.getString("currency");
+  // ABA sends integer minor units; convert only for display. The app uses GBP.
+  const formattedAmount = currency === "GBP"
+    ? "£" + (amount / 100).toFixed(2)
+    : amount + " " + currency + " (minor units)";
   const charity = r.getString("charity");
   const link = "https://aba.solhann.net/admin.html#" + r.id;
 
@@ -35,7 +39,7 @@ onRecordAfterCreateSuccess((e) => {
     "A new receipt has arrived.",
     "",
     "Charity:  " + charity,
-    "Amount:   " + amount + " " + currency,
+    "Amount:   " + formattedAmount,
     "Ended:    " + (r.getString("app") || "a block"),
     "Captured: " + r.getString("captured"),
     "Device:   " + r.getString("device"),
@@ -52,7 +56,7 @@ onRecordAfterCreateSuccess((e) => {
       method: "POST",
       headers: { "content-type": "application/json", "authorization": "Bearer " + token },
       body: JSON.stringify({
-        subject: "ABA receipt: " + amount + " " + currency + " to " + charity,
+        subject: "ABA receipt: " + formattedAmount + " to " + charity,
         text: text,
       }),
       timeout: 10,
